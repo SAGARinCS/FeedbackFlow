@@ -1,117 +1,211 @@
-# FeedbackFlow 🌊 | AI Customer Feedback CRM Dashboard
+<div align="center">
 
-FeedbackFlow is a production-ready, AI-powered internal CRM dashboard designed for small businesses to automatically ingest, analyze, prioritize, and respond to customer reviews, emails, and support tickets in real-time.
+# 🌊 FeedbackFlow
 
-Built using **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **Recharts**, **TanStack Table**, **Supabase**, and **Groq Llama-3.1-70B**, the application automatically runs sentiment classification, multi-label categorizations, priority gravity assignments, drafts empathetic email auto-replies, and aggregates insights on an interactive analytics dashboard.
+### AI-Powered Customer Feedback CRM Dashboard
+
+**Version 2.0** · Next.js 15 · TypeScript · Groq Llama-3.1-70B · Supabase · Recharts · TanStack Table
+
+[![Build](https://img.shields.io/badge/build-passing-brightgreen)](#)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)](#)
+[![License](https://img.shields.io/badge/license-MIT-lightgrey)](#)
+
+</div>
 
 ---
 
-## 🚀 Resilient Dual-Mode Architecture (Zero-Config)
+FeedbackFlow is a **production-ready, AI-powered internal CRM dashboard** that helps small businesses automatically ingest customer reviews and support tickets, classify them with a 3-tier AI engine, and generate professional email reply drafts — all in real-time.
 
-FeedbackFlow is engineered with a **zero-config runnability** standard:
-- **Sandbox Fallback Mode (Default)**: If no environment credentials are set, the application works *instantly* out of the box. It loads state-persisted database operations to an in-memory server cache bound to the Node.js global context (safe from Next.js HMR refreshes) and runs a semantic NLP heuristics engine to classify incoming tickets.
-- **Production Mode**: As soon as you define your Supabase and Groq keys in your `.env.local` file, the application automatically elevates to leverage a **live PostgreSQL database** and the **Groq Llama-3.1-70B model** in strict JSON-schema mode for advanced triaging and email drafting.
+> **Zero-config:** Runs fully out-of-the-box with no API keys or database credentials required. Provide your Groq and Supabase keys to unlock production-grade AI and persistent PostgreSQL storage.
 
 ---
 
-## ⚙️ Quick Start
+## ✨ Key Features
 
-### 1. Clone & Set Up Directory
-Ensure you have Node.js 18+ installed on your machine.
+| Feature | Description |
+|---|---|
+| 🤖 **AI Triage Engine** | 3-tier cascade: Groq Llama-3.1-70B → Llama3-70B → Enhanced local NLP |
+| 🧠 **Negation-Aware NLP** | 3-token window polarity inversion (e.g. "no crashes" → positive) |
+| ⚖️ **Weighted Sentiment** | Severity-tiered keyword scoring (severe 1.5× / standard 1.0× / mild 0.6×) |
+| 📊 **Live Analytics** | Sentiment trends, category distribution, priority breakdown charts |
+| 🔍 **Advanced Filtering** | Search + filter by sentiment, category, priority, status simultaneously |
+| 📥 **Bulk CSV Import** | Drag-and-drop CSV importer with real-time AI analysis progress bar |
+| ✉️ **Reply Composer** | Editable AI-generated email drafts with save, copy, and send actions |
+| 🌙 **Dark / Light Mode** | Hydration-safe theme toggle with `localStorage` persistence |
+| 📤 **CSV Export** | Export any filtered view to CSV instantly |
+| 🌱 **Seed Data** | One-click load of 26 high-fidelity benchmark records |
+
+---
+
+## 🏗️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 15 (App Router) + React 19 |
+| Language | TypeScript (strict) |
+| Styling | Tailwind CSS v4 with custom design tokens |
+| AI Model | Groq `llama-3.1-70b-versatile` (cascade → `llama3-70b-8192` → local NLP) |
+| Database | Supabase (PostgreSQL) with in-memory fallback |
+| Data Table | TanStack Table v8 |
+| Charts | Recharts |
+| Validation | Zod |
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js ≥ 18.x, npm ≥ 9.x
+
+### 1. Install Dependencies
+
 ```bash
-# Navigate to the project folder
 cd /Users/sabpndy/.gemini/antigravity/scratch/feedbackflow
-
-# Install all dependencies (with legacy-peer-deps to prevent Next 15 / React 19 type overrides)
 npm install --legacy-peer-deps
 ```
 
-### 2. Configure Environment Variables
-Create a file named `.env.local` in the root of the project:
-```env
-# =========================================================================
-# FEEDBACKFLOW ENVIRONMENT VARIABLES
-# =========================================================================
+### 2. Configure Environment (Optional)
 
-# 1. Groq Cloud SDK API Key (For Llama 3.1 70B AI Categorization & Auto-Replies)
-# Obtain from: https://console.groq.com/
-GROQ_API_KEY=YOUR_GROQ_API_KEY_HERE
-
-# 2. Supabase Client Keys (For PostgreSQL Storage & Analytics)
-# Obtain from your Supabase Project Settings > API
-NEXT_PUBLIC_SUPABASE_URL=https://your-supabase-project-id.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-public-jwt-key
-```
-
-### 3. Run Locally in Development
 ```bash
-# Launch the development server
-npm run dev
+cp .env.example .env.local
 ```
-Open **[http://localhost:3000](http://localhost:3000)** in your browser to view the CRM.
+
+Edit `.env.local` and add your keys:
+
+```env
+# AI Analysis (optional — local NLP engine used if absent)
+GROQ_API_KEY=your_groq_api_key_here
+
+# Database (optional — in-memory store used if absent)
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key_here
+```
+
+### 3. Run
+
+```bash
+npm run dev        # Development server → http://localhost:3000
+npm run build      # Production build (verify TypeScript + compile)
+npm run start      # Run production build
+```
 
 ---
 
-## 🗄️ Supabase PostgreSQL Schema Script
+## 🗄️ Database Setup (Supabase)
 
-If you are elevating to **Production Mode**, open your [Supabase Workspace SQL Editor](https://supabase.com) and execute this script to construct the `feedback` table and configure access permissions:
+If using Supabase, run this migration in your **SQL Editor**:
 
 ```sql
--- 1. Create custom types for strict validations
+-- Custom types
 CREATE TYPE sentiment_type AS ENUM ('positive', 'negative', 'neutral');
-CREATE TYPE priority_type AS ENUM ('low', 'medium', 'high');
-CREATE TYPE status_type AS ENUM ('open', 'processing', 'resolved');
+CREATE TYPE priority_type  AS ENUM ('low', 'medium', 'high');
+CREATE TYPE status_type    AS ENUM ('open', 'processing', 'resolved');
 
--- 2. Create the core feedback queue table
-CREATE TABLE feedback (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
-  customer_name VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
-  message TEXT NOT NULL,
-  sentiment sentiment_type NOT NULL DEFAULT 'neutral',
-  sentiment_score FLOAT NOT NULL DEFAULT 0.5,
-  categories TEXT[] NOT NULL DEFAULT '{}',
-  priority priority_type NOT NULL DEFAULT 'medium',
-  summary TEXT NOT NULL,
-  suggested_reply TEXT NOT NULL,
-  status status_type NOT NULL DEFAULT 'open'
+-- Core table
+CREATE TABLE IF NOT EXISTS feedback (
+  id               UUID           PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at       TIMESTAMPTZ    NOT NULL DEFAULT timezone('utc'::text, now()),
+  customer_name    VARCHAR(255)   NOT NULL,
+  email            VARCHAR(255)   NOT NULL,
+  message          TEXT           NOT NULL,
+  sentiment        sentiment_type NOT NULL DEFAULT 'neutral',
+  sentiment_score  FLOAT          NOT NULL DEFAULT 0.5
+                                  CHECK (sentiment_score >= 0.0 AND sentiment_score <= 1.0),
+  categories       TEXT[]         NOT NULL DEFAULT '{}',
+  priority         priority_type  NOT NULL DEFAULT 'medium',
+  summary          TEXT           NOT NULL DEFAULT '',
+  suggested_reply  TEXT           NOT NULL DEFAULT '',
+  status           status_type    NOT NULL DEFAULT 'open'
 );
 
--- 3. Configure Row-Level Security (RLS) policies
-ALTER TABLE feedback ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow public read and write access" ON feedback 
-  FOR ALL TO public USING (true) WITH CHECK (true);
+-- Indexes
+CREATE INDEX idx_feedback_created_at ON feedback (created_at DESC);
+CREATE INDEX idx_feedback_sentiment  ON feedback (sentiment);
+CREATE INDEX idx_feedback_priority   ON feedback (priority);
+CREATE INDEX idx_feedback_status     ON feedback (status);
 
--- 4. Set performance query indexes
-CREATE INDEX idx_feedback_sentiment ON feedback (sentiment);
-CREATE INDEX idx_feedback_priority ON feedback (priority);
-CREATE INDEX idx_feedback_status ON feedback (status);
+-- RLS (public access for internal tool)
+ALTER TABLE feedback ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "feedbackflow_public_access" ON feedback
+  FOR ALL TO public USING (true) WITH CHECK (true);
 ```
+
+See [`docs/DATABASE_SCHEMA.md`](./docs/DATABASE_SCHEMA.md) for RLS hardening for production.
 
 ---
 
-## 📁 CSV Import Specification
+## 📁 CSV Import Format
 
-FeedbackFlow incorporates a resilient client-side CSV drag-and-drop parser. To batch-import historical feedback, upload a `.csv` file matching this header template:
+Drag and drop a `.csv` file on the dashboard to bulk import feedback:
 
 ```csv
 customer_name,email,message
-Sarah Jenkins,sarah@techcorp.io,The export keeps crashing with a 500 error!
-David Chen,dchen@designs.com,The dark mode UI is absolutely stunning, fantastic job!
-Marcus Vance,marcus.v@cloudscale.net,Do you plan on adding Slack integration?
+Sarah Jenkins,sarah@techcorp.io,The export crashes with a 500 error every time!
+David Chen,dchen@designs.com,The dark mode UI is absolutely stunning!
+Marcus Vance,marcus@cloud.net,Is there a Slack integration on the roadmap?
 ```
 
-*Note: The importer is flexible and automatically tolerates alternative headers like `name`, `customer`, `mail`, `text`, `ticket`, or `feedback`.*
+**Flexible headers supported:** `name` / `customer_name` / `customer`, `email` / `mail`, `message` / `feedback` / `text` / `ticket`.
 
 ---
 
-## 🛠️ Main Tech Stack Used
+## 📖 Documentation
 
-- **Next.js 15 (App Router)**: Fast, server-side rendered layouts and robust serverless backend routes.
-- **TypeScript**: Standard strict typing across state variables, CRM databases, and API interfaces.
-- **Tailwind CSS**: Seamless responsive SaaS theme styling with fully support for Dark Mode transition layers.
-- **TanStack Table (`@tanstack/react-table`)**: Fast filterable grids supporting alphanumeric queries, column sorting, status triage filters, and active CSV downloads.
-- **Recharts**: Beautiful animated area charts, Doughnuts, and rounded priority bars for real-time workload forecasting.
-- **Groq Cloud SDK**: Llama-3.1-70B model API executing secure, micro-temperature triaging prompts with JSON responses.
-- **Zod Schema Validator**: Input contract checks safeguarding API ingestion routes.
+| Document | Description |
+|---|---|
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | System design, data flow diagrams, resilience strategy |
+| [`docs/AI_ENGINE.md`](./docs/AI_ENGINE.md) | AI engine technical reference, NLP mechanics, accuracy test cases |
+| [`docs/API_REFERENCE.md`](./docs/API_REFERENCE.md) | Full REST API documentation with examples |
+| [`docs/DATABASE_SCHEMA.md`](./docs/DATABASE_SCHEMA.md) | Schema, migration SQL, RLS hardening |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Contribution guide, branching strategy, commit conventions |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Version history |
+
+---
+
+## 🤖 AI Engine — How It Works
+
+The AI engine (`lib/ai.ts`) uses a **3-tier cascade strategy**:
+
+```
+Input text
+    │
+    ├─ GROQ_API_KEY present?
+    │       │
+    │       ├─ llama-3.1-70b-versatile ──→ success? Return result
+    │       │       │ (rate-limited / unavailable)
+    │       └─ llama3-70b-8192 ──────────→ success? Return result
+    │               │ (all Groq fails)
+    └───────────────▼
+         Enhanced Local NLP Engine
+         ├─ Weighted term-frequency sentiment (severity tiers)
+         ├─ 3-token negation-context processing
+         ├─ Multi-label category classification
+         └─ Joint priority matrix (category × score × severe keywords)
+```
+
+The local engine is sophisticated enough to handle subtle phrasing correctly:
+
+| Input | Expected Output |
+|---|---|
+| `"no crashes at all this week"` | `positive` (negation inverts `crash`) |
+| `"not great, keeps lagging"` | `negative`, priority `medium` |
+| `"Do you offer startup discounts?"` | `low` priority, category `Question` |
+| `"500 error on export, urgent!"` | `high` priority, categories `[Bug Report, Complaint]` |
+
+---
+
+## 🛡️ Resilience Design
+
+| Failure Scenario | System Response |
+|---|---|
+| No `GROQ_API_KEY` | Local NLP engine activates immediately |
+| Groq rate limit (primary model) | Cascade to `llama3-70b-8192` |
+| All Groq models fail | Local NLP engine with console warning |
+| No Supabase credentials | Global in-memory Node.js store |
+| Supabase connection error | Falls back to in-memory with error log |
+
+---
+
+## 📄 License
+
+MIT © 2026 FeedbackFlow Engineering Team
